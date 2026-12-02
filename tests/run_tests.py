@@ -9,14 +9,20 @@ from __future__ import annotations
 
 import sys
 import traceback
+from pathlib import Path
+
+# Allow both ``python3 -m tests.run_tests`` and ``python3 tests/run_tests.py``.
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 
 def main() -> int:
-    from tests import test_suite
+    from tests import test_suite, test_tape_return
 
+    modules = (test_suite, test_tape_return)
     tests = [
-        (name, fn)
-        for name, fn in sorted(vars(test_suite).items())
+        (f"{mod.__name__}.{name}", fn)
+        for mod in modules
+        for name, fn in sorted(vars(mod).items())
         if name.startswith("test_") and callable(fn)
     ]
     failures = []
